@@ -18,7 +18,7 @@ Open `index.html` in a modern browser. No build step, framework, external depend
 
 ## Publish with GitHub Pages
 
-In the repository, open **Settings → Pages** and select **Deploy from a branch**, then choose **main** and **/(root)** and save. The website will be published at:
+In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. Then open **Actions**, select **Deploy website to GitHub Pages**, and run the workflow (or push a new commit). The website will be published at:
 
 `https://nexie-official.github.io/Projects/`
 
