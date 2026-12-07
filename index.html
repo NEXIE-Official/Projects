@@ -352,13 +352,32 @@ window.addEventListener("beforeunload",()=>{if(started){const data=zhytCollectAn
 </script>
 
 <style>
-/* Pin the logo to the viewport root, not to the scrolling assessment document. */
-html>.brand{position:fixed!important;left:24px!important;top:20px!important;z-index:2147483647!important;transform:none!important;margin:0!important;display:flex!important;pointer-events:none!important}
-html>.brand .brand-logo{position:static!important;display:block!important}
+/* Android Chrome fallback: keep the brand at a constant visual-viewport offset. */
+body>.brand{position:absolute!important;left:24px!important;top:0!important;z-index:2147483647!important;transform:none!important;margin:0!important;display:flex!important;pointer-events:none!important}
+body>.brand .brand-logo{position:static!important;display:block!important}
+@media(max-width:600px){body>.brand{left:16px!important}}
 #zhytSubmissionComplete .complete-card p:nth-of-type(n+2){display:none!important}
-#zhytSubmissionComplete #zhytEmailStatus{display:none!important}
-@media(max-width:600px){html>.brand{left:16px!important;top:12px!important}}
 </style>
 <script>
-(()=>{const brand=document.querySelector(".brand");if(brand){document.documentElement.appendChild(brand);for(const [k,v] of Object.entries({position:"fixed",left:"24px",top:"20px","z-index":"2147483647",transform:"none",margin:"0",display:"flex","pointer-events":"none"}))brand.style.setProperty(k,v,"important");}})();
+(()=> {
+ const brand=document.querySelector(".brand");
+ if(!brand)return;
+ document.body.appendChild(brand);
+ const place=()=>{
+   const y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
+   const x=window.scrollX||0;
+   brand.style.setProperty("top",(y+(window.innerWidth<=600?12:20))+"px","important");
+   brand.style.setProperty("left",(window.innerWidth<=600?16:24)+"px","important");
+   brand.style.setProperty("transform","none","important");
+ };
+ brand.style.setProperty("position","absolute","important");
+ brand.style.setProperty("z-index","2147483647","important");
+ place();
+ window.addEventListener("scroll",place,{passive:true});
+ window.addEventListener("resize",place,{passive:true});
+ if(window.visualViewport){
+   window.visualViewport.addEventListener("scroll",place,{passive:true});
+   window.visualViewport.addEventListener("resize",place,{passive:true});
+ }
+})();
 </script>
