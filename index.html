@@ -352,32 +352,23 @@ window.addEventListener("beforeunload",()=>{if(started){const data=zhytCollectAn
 </script>
 
 <style>
-/* Android Chrome fallback: keep the brand at a constant visual-viewport offset. */
-body>.brand{position:absolute!important;left:24px!important;top:0!important;z-index:2147483647!important;transform:none!important;margin:0!important;display:flex!important;pointer-events:none!important}
-body>.brand .brand-logo{position:static!important;display:block!important}
-@media(max-width:600px){body>.brand{left:16px!important}}
-#zhytSubmissionComplete .complete-card p:nth-of-type(n+2){display:none!important}
+/* The logo is moved to body so no animated/transformed wrapper can capture fixed positioning. */
+body>.brand{position:fixed!important;top:calc(env(safe-area-inset-top, 0px) + 12px)!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:2147483647!important;transform:none!important;translate:none!important;animation:none!important;margin:0!important;display:flex!important;pointer-events:none!important}
+body>.brand .brand-logo{position:static!important;display:block!important;transform:none!important;animation:none!important}
 </style>
 <script>
 (()=> {
  const brand=document.querySelector(".brand");
  if(!brand)return;
  document.body.appendChild(brand);
- const place=()=>{
-   const y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
-   const x=window.scrollX||0;
-   brand.style.setProperty("top",(y+(window.innerWidth<=600?12:20))+"px","important");
-   brand.style.setProperty("left",(window.innerWidth<=600?16:24)+"px","important");
-   brand.style.setProperty("transform","none","important");
- };
- brand.style.setProperty("position","absolute","important");
+ brand.style.setProperty("position","fixed","important");
+ brand.style.setProperty("top","calc(env(safe-area-inset-top, 0px) + 12px)","important");
+ brand.style.setProperty("left","16px","important");
+ brand.style.setProperty("right","auto","important");
+ brand.style.setProperty("bottom","auto","important");
  brand.style.setProperty("z-index","2147483647","important");
- place();
- window.addEventListener("scroll",place,{passive:true});
- window.addEventListener("resize",place,{passive:true});
- if(window.visualViewport){
-   window.visualViewport.addEventListener("scroll",place,{passive:true});
-   window.visualViewport.addEventListener("resize",place,{passive:true});
- }
+ brand.style.setProperty("transform","none","important");
+ brand.style.setProperty("translate","none","important");
+ brand.style.setProperty("animation","none","important");
 })();
 </script>
