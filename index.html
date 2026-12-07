@@ -351,25 +351,16 @@ window.addEventListener("beforeunload",()=>{if(started){const data=zhytCollectAn
 })();
 </script>
 
-<style>
-/* Fixed top identity bar with reserved space so content never sits underneath it. */
-.shell{padding-top:104px!important}
-.topbar{height:0!important;min-height:0!important;padding:0!important;margin:0!important}
-body>.brand{position:fixed!important;top:14px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:2147483647!important;transform:none!important;translate:none!important;animation:none!important;margin:0!important;display:flex!important;pointer-events:none!important}
-body>.brand .brand-logo{width:58px!important;height:36px!important;display:block!important;position:static!important;transform:none!important;animation:none!important}
-body>.topmeta{position:fixed!important;top:12px!important;right:14px!important;left:auto!important;bottom:auto!important;z-index:2147483646!important;width:min(62vw,420px)!important;max-width:calc(100vw - 100px)!important;text-align:right!important;font-size:10px!important;line-height:1.4!important;margin:0!important;padding:0!important;white-space:normal!important}
+<style id="zhyt-header-layout-fix">
+/* One fixed header row; reserve vertical space for all page content. */
+.shell{padding-top:112px!important}
+.topbar{height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important}
+body>.brand{position:fixed!important;top:16px!important;left:16px!important;right:auto!important;bottom:auto!important;width:58px!important;height:42px!important;z-index:2147483647!important;display:flex!important;align-items:center!important;transform:none!important;translate:none!important;animation:none!important;margin:0!important;padding:0!important;pointer-events:none!important}
+body>.brand .brand-logo{width:58px!important;height:42px!important;object-fit:contain!important;display:block!important;position:static!important;transform:none!important;animation:none!important}
+body>.topmeta{position:fixed!important;top:12px!important;right:14px!important;left:auto!important;bottom:auto!important;width:min(64vw,430px)!important;max-width:calc(100vw - 100px)!important;z-index:2147483646!important;text-align:right!important;font-size:10px!important;line-height:1.35!important;white-space:normal!important;margin:0!important;padding:0!important}
 body>.topmeta .timer{display:inline-flex!important;justify-content:flex-end!important;align-items:center!important;flex-wrap:wrap!important;gap:4px!important;margin-top:5px!important}
-@media(min-width:700px){
- .shell{padding-top:96px!important}
- body>.brand{left:24px!important;top:18px!important}
- body>.topmeta{right:24px!important;top:16px!important;font-size:12px!important;width:min(58vw,520px)!important}
-}
+@media(min-width:700px){.shell{padding-top:104px!important}body>.brand{top:18px!important;left:24px!important}body>.topmeta{top:16px!important;right:24px!important;font-size:12px!important;width:min(58vw,520px)!important}}
 </style>
-<script>
-(()=> {
- const brand=document.querySelector(".brand");
- const meta=document.querySelector(".topmeta");
- if(brand){document.body.appendChild(brand);}
- if(meta){document.body.appendChild(meta);}
-})();
+<script id="zhyt-header-layout-fix-script">
+(()=>{const b=document.querySelector(".brand"),m=document.querySelector(".topmeta");if(b){document.body.appendChild(b);b.removeAttribute("style");Object.entries({position:"fixed",top:"16px",left:"16px",right:"auto",bottom:"auto","z-index":"2147483647",transform:"none",margin:"0",padding:"0"}).forEach(([k,v])=>b.style.setProperty(k,v,"important"));}if(m){document.body.appendChild(m);m.removeAttribute("style");Object.entries({position:"fixed",top:"12px",right:"14px",left:"auto",bottom:"auto","z-index":"2147483646",width:"min(64vw, 430px)","max-width":"calc(100vw - 100px)","text-align":"right","font-size":"10px","line-height":"1.35",margin:"0",padding:"0"}).forEach(([k,v])=>m.style.setProperty(k,v,"important"));}document.querySelectorAll(".shell").forEach(x=>x.style.setProperty("padding-top","112px","important"));})();
 </script>
