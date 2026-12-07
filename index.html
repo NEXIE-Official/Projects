@@ -352,23 +352,24 @@ window.addEventListener("beforeunload",()=>{if(started){const data=zhytCollectAn
 </script>
 
 <style>
-/* The logo is moved to body so no animated/transformed wrapper can capture fixed positioning. */
-body>.brand{position:fixed!important;top:calc(env(safe-area-inset-top, 0px) + 12px)!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:2147483647!important;transform:none!important;translate:none!important;animation:none!important;margin:0!important;display:flex!important;pointer-events:none!important}
-body>.brand .brand-logo{position:static!important;display:block!important;transform:none!important;animation:none!important}
+/* Fixed top identity bar with reserved space so content never sits underneath it. */
+.shell{padding-top:104px!important}
+.topbar{height:0!important;min-height:0!important;padding:0!important;margin:0!important}
+body>.brand{position:fixed!important;top:14px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:2147483647!important;transform:none!important;translate:none!important;animation:none!important;margin:0!important;display:flex!important;pointer-events:none!important}
+body>.brand .brand-logo{width:58px!important;height:36px!important;display:block!important;position:static!important;transform:none!important;animation:none!important}
+body>.topmeta{position:fixed!important;top:12px!important;right:14px!important;left:auto!important;bottom:auto!important;z-index:2147483646!important;width:min(62vw,420px)!important;max-width:calc(100vw - 100px)!important;text-align:right!important;font-size:10px!important;line-height:1.4!important;margin:0!important;padding:0!important;white-space:normal!important}
+body>.topmeta .timer{display:inline-flex!important;justify-content:flex-end!important;align-items:center!important;flex-wrap:wrap!important;gap:4px!important;margin-top:5px!important}
+@media(min-width:700px){
+ .shell{padding-top:96px!important}
+ body>.brand{left:24px!important;top:18px!important}
+ body>.topmeta{right:24px!important;top:16px!important;font-size:12px!important;width:min(58vw,520px)!important}
+}
 </style>
 <script>
 (()=> {
  const brand=document.querySelector(".brand");
- if(!brand)return;
- document.body.appendChild(brand);
- brand.style.setProperty("position","fixed","important");
- brand.style.setProperty("top","calc(env(safe-area-inset-top, 0px) + 12px)","important");
- brand.style.setProperty("left","16px","important");
- brand.style.setProperty("right","auto","important");
- brand.style.setProperty("bottom","auto","important");
- brand.style.setProperty("z-index","2147483647","important");
- brand.style.setProperty("transform","none","important");
- brand.style.setProperty("translate","none","important");
- brand.style.setProperty("animation","none","important");
+ const meta=document.querySelector(".topmeta");
+ if(brand){document.body.appendChild(brand);}
+ if(meta){document.body.appendChild(meta);}
 })();
 </script>
