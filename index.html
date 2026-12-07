@@ -20,7 +20,7 @@
 .paper-leaf .rules-card:before,.paper-leaf .sheet-card:before,.paper-leaf .sheet-card:after{display:none}
 .paper-leaf .panel{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}
 .paper-leaf .sheet-actions{display:none!important}
-.paper-leaf.is-current{z-index:10;animation:sheetEmerge .95s cubic-bezier(.18,.72,.2,1) both}
+.paper-leaf.is-current{z-index:10;pointer-events:auto;touch-action:pan-y;animation:sheetEmerge .95s cubic-bezier(.18,.72,.2,1) both}
 .paper-leaf.is-behind{z-index:1;transform:translate(-10px,18px) rotate(-1.2deg) scale(.985);box-shadow:0 9px 20px #17243a18;max-height:76vh;overflow:hidden}
 .paper-leaf.is-behind:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff12,#d9e0ec18);pointer-events:none}
 .paper-stack.returning .paper-leaf{animation:paperReturn .95s cubic-bezier(.5,0,.8,.25) forwards;pointer-events:none}
