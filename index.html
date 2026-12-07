@@ -45,6 +45,29 @@
 .section.panel{padding-top:clamp(38px,5vw,58px)!important}
 @media(max-width:600px){.brand-logo{width:116px;height:62px}.paper-stack{min-height:72vh}.paper-leaf{height:72vh;min-height:430px;max-height:72vh;padding:22px 18px}.postit{width:174px;right:-8px;top:-48px;min-height:190px;padding:21px 13px 13px}.postit p{font-size:10px}.paper-controls{align-items:flex-end}.paper-controls span{font-size:9px}}
 .assessment-attention{background:#fff2a8;border-left:4px solid #e4bd36;border-radius:3px;padding:14px 16px;margin:0 0 16px;color:#493d16;box-shadow:0 5px 14px #8a75201c;transform:rotate(-.35deg);font-size:13px;line-height:1.55}.assessment-attention strong{display:block;letter-spacing:.08em;font-size:11px;margin-bottom:5px}</style>
+<style>
+body:not(.zhyt-authenticated) .shell{visibility:hidden}
+#zhytLoginGate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:#f5f7fb}
+.zhyt-login-card{width:min(430px,100%);background:#fff;border:1px solid #e8ebf1;border-radius:18px;padding:34px;box-shadow:0 24px 70px #26365318}
+.zhyt-login-card .eyebrow{margin-bottom:10px}.zhyt-login-card h1{font-size:28px;line-height:1.15;margin:0 0 10px;color:#182238}
+.zhyt-login-card p{color:#778197;font-size:14px;margin:0 0 22px}
+.zhyt-login-card input{width:100%;border:1px solid #dce2ec;border-radius:10px;padding:14px 15px;outline:none;margin-bottom:12px;background:#fff;color:#182238}
+.zhyt-login-card input:focus{border-color:#3569e8;box-shadow:0 0 0 3px #3569e81c}
+.zhyt-login-card button{width:100%;border-radius:10px;padding:14px;background:#3569e8;color:#fff;font-weight:700}
+#zhytLoginMessage{min-height:20px;margin-top:12px;color:#c34d5b;font-size:13px}
+#zhytSubmissionComplete{display:none;position:fixed;inset:0;z-index:99998;background:#f5f7fb;place-items:center;padding:24px;text-align:center}
+#zhytSubmissionComplete .complete-card{max-width:560px;background:#fff;border:1px solid #e8ebf1;border-radius:18px;padding:42px;box-shadow:0 24px 70px #26365318}
+#zhytSubmissionComplete h2{margin:0 0 12px;font-size:30px;color:#182238}
+#zhytSubmissionComplete p{color:#778197;line-height:1.7}
+</style>
+<div id="zhytLoginGate"><form class="zhyt-login-card" id="zhytLoginForm">
+<div class="eyebrow">ZHYT SONG · PRIVATE ACCESS</div><h1>Assessment Access</h1>
+<p>Digite a senha de acesso para continuar sua avaliação.</p>
+<input id="zhytPassword" type="password" autocomplete="current-password" placeholder="Senha de acesso" required minlength="8">
+<button type="submit" id="zhytLoginButton">Entrar</button><div id="zhytLoginMessage" role="alert"></div>
+</form></div>
+<div id="zhytSubmissionComplete"><div class="complete-card"><div class="eyebrow">ZHYT SONG · ASSESSMENT</div>
+<h2>Evaluation submitted</h2><p>Sua avaliação foi enviada e está oficialmente bloqueada. Não é mais possível alterar ou enviar novas respostas.</p><p id="zhytEmailStatus"></p></div></div>
 </head>
 <body>
 <div class="shell">
@@ -76,6 +99,46 @@
 <div id="toast" class="toast">진행 상황이 저장되었습니다.</div>
 
 <script>
+
+const ZHYT_API="https://hxkudwoxsitnobqcwgrm.supabase.co/functions/v1/zhyt-assessment";
+const ZHYT_PUBLIC_KEY="sb_publishable_SNhGzvCyFvpliHnmsDMpJw_AAJVy1uH";
+let zhytSessionToken="",zhytServerAnswers={},zhytSaveInFlight=false,zhytSaveAgain=false;
+function zhytCollectAnswers(){const data={};flat.forEach(x=>data[x.id]=document.getElementById(x.id).value);return data}
+async function zhytRequest(action,body={},token="",keepalive=false){
+ const headers={"Content-Type":"application/json","apikey":ZHYT_PUBLIC_KEY};if(token)headers.Authorization="Bearer "+token;
+ const response=await fetch(ZHYT_API,{method:"POST",headers,body:JSON.stringify({action,...body}),keepalive});
+ let payload={};try{payload=await response.json()}catch(e){}
+ if(!response.ok){const error=new Error(payload.error||"Não foi possível concluir a solicitação.");error.status=response.status;error.submitted=payload.submitted===true;throw error}return payload;
+}
+document.getElementById("zhytLoginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=document.getElementById("zhytLoginButton"),message=document.getElementById("zhytLoginMessage"),password=document.getElementById("zhytPassword").value;
+ button.disabled=true;button.textContent="Verificando…";message.textContent="";
+ try{
+  const result=await zhytRequest("login",{password});zhytSessionToken=result.token;zhytServerAnswers=result.answers||{};
+  localStorage.setItem("zhyt-session-token",zhytSessionToken);localStorage.setItem("zhyt-assessment",JSON.stringify(zhytServerAnswers));
+  document.body.classList.add("zhyt-authenticated");document.getElementById("zhytLoginGate").remove();
+ }catch(error){
+  if(error.submitted){document.getElementById("zhytLoginGate").style.display="none";document.getElementById("zhytSubmissionComplete").style.display="grid";return}
+  message.textContent=error.message;
+ }finally{button.disabled=false;button.textContent="Entrar"}
+});
+async function zhytSaveRemote(keepalive=false){
+ if(!zhytSessionToken)return;const answers=zhytCollectAnswers();localStorage.setItem("zhyt-assessment",JSON.stringify(answers));
+ if(zhytSaveInFlight){zhytSaveAgain=true;return}zhytSaveInFlight=true;
+ try{await zhytRequest("save",{answers},zhytSessionToken,keepalive);if(!keepalive)toast("Progresso salvo com segurança.")}
+ catch(error){if(error.submitted){document.getElementById("zhytSubmissionComplete").style.display="grid";document.getElementById("app").classList.remove("active")}else if(!keepalive)toast("Falha ao sincronizar. Verifique a conexão e tente novamente.")}
+ finally{zhytSaveInFlight=false;if(zhytSaveAgain){zhytSaveAgain=false;zhytSaveRemote()}}
+}
+async function zhytSubmitAssessment(){
+ const button=document.getElementById("nextSection");button.disabled=true;button.textContent="Enviando…";
+ try{
+  const result=await zhytRequest("submit",{answers:zhytCollectAnswers()},zhytSessionToken);
+  document.getElementById("app").classList.remove("active");document.getElementById("zhytSubmissionComplete").style.display="grid";
+  document.getElementById("zhytEmailStatus").textContent=result.email==="sent"?"A cópia também foi encaminhada ao RH.":result.email==="failed"?"A avaliação foi bloqueada, mas o e-mail não foi enviado.": "A avaliação foi bloqueada; o envio por e-mail ainda aguarda configuração.";
+  document.querySelectorAll("#app input,#app textarea,#app select,#app button").forEach(el=>el.disabled=true);
+ }catch(error){button.disabled=false;button.textContent="평가 제출하기";toast(error.message)}
+}
+
 const sections = [
 {title:"공식 인터뷰 시뮬레이션",part:"파트 I — 대중 소통 및 인터뷰 수행",desc:"",scenario:"상황 — A.X.S. 멤버로서 첫 공식 언론 인터뷰에 참석합니다. 기자는 귀하의 대중적 이미지, 예술적 방향성, 그룹 내 관계를 조사했습니다. 여러 질문을 통해 귀하의 정체성이 진정성 있는 것인지, 아니면 치밀하게 만들어진 것인지 의문을 제기합니다.",instruction:"개인 정보를 보호하면서 명확하고 자연스럽고 자신감 있게 답변해야 합니다. 그룹 전체 또는 ZHYT SONG을 대표하여 발언하는 것으로 해석될 수 있는 표현은 피하십시오.",items:[
 ["일부 사람들은 귀하의 이미지가 예술적 정체성보다 더 발전되어 있다고 생각합니다. 시각적 연출이 실제 활동을 가리는 경우가 있다고 생각합니까?"],
@@ -158,8 +221,8 @@ container.appendChild(sec);
 });
 function showSection(i){const next=Math.max(0,Math.min(sections.length-1,i));if(next!==current){playPaper();const old=document.getElementById("section-"+current);if(old&&old.style.display!=="none")old.classList.add("page-turn-out")}current=next;document.querySelectorAll(".section").forEach((s,k)=>{s.style.display=k===current?"block":"none";if(k===current){s.classList.remove("page-turn-out");s.classList.add("page-turn")}});[...nav.children].forEach((b,k)=>b.classList.toggle("selected",k===current));document.getElementById("prevSection").disabled=current===0;document.getElementById("nextSection").textContent=current===sections.length-1?"평가 제출하기":"페이지 넘기기 →";window.scrollTo({top:0,behavior:"smooth"})}
 function refreshSelections(){const selects=[...document.querySelectorAll("select[id^=answer-selection-]")];const chosen=selects.map(s=>s.value).filter(Boolean);selects.forEach(sel=>{[...sel.options].forEach(o=>{if(!o.dataset.sourceId)return;const source=document.getElementById(o.dataset.sourceId);const alreadyChosen=chosen.includes(o.value)&&sel.value!==o.value;o.disabled=!source?.value.trim()||alreadyChosen});if(sel.selectedOptions[0]?.disabled)sel.value=""})}function progress(){let done=0;flat.forEach(x=>{if(document.getElementById(x.id).value.trim())done++});let pct=Math.round(done/flat.length*100);document.getElementById("progressText").textContent=pct+"%";document.getElementById("progressBar").style.width=pct+"%";document.getElementById("answerCount").textContent=done+"개 항목 중 "+flat.length+"개 입력 완료";return {done,pct}}
-function save(){const data={};flat.forEach(x=>data[x.id]=document.getElementById(x.id).value);data._trainee="Soo-min";data._started=localStorage.getItem("zhyt-started");localStorage.setItem("zhyt-assessment",JSON.stringify(data));toast("진행 상황이 이 기기에 저장되었습니다.")}
-function load(){try{const d=JSON.parse(localStorage.getItem("zhyt-assessment")||"{}");flat.forEach(x=>{if(d[x.id])document.getElementById(x.id).value=d[x.id]})}catch(e){}refreshSelections();progress()}
+function save(){const data=zhytCollectAnswers();data._started=localStorage.getItem("zhyt-started");localStorage.setItem("zhyt-assessment",JSON.stringify(data));zhytSaveRemote(true)}
+function load(){const d=zhytServerAnswers||{};flat.forEach(x=>{if(Object.prototype.hasOwnProperty.call(d,x.id))document.getElementById(x.id).value=d[x.id]});refreshSelections();progress()}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
 function updateTimer(){const start=Number(localStorage.getItem("zhyt-started")||0);const el=document.getElementById("countdown");if(!start){el.textContent="7일 00:00:00";return}const end=start+7*24*60*60*1000;let left=end-Date.now();if(left<=0){el.textContent="제출 기한 경과";el.style.color="#d34c5c";return}const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000),secs=Math.floor(left%60000/1000);el.textContent=days+"일 "+String(hours).padStart(2,"0")+":"+String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");if(started)playTick()}
 function playTick(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=playTick.ctx||(playTick.ctx=new C());if(c.state==="suspended")c.resume();const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=1050;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.018,c.currentTime+.004);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.045);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.05)}catch(e){}}
@@ -228,9 +291,9 @@ document.getElementById("takeExam").addEventListener("click",()=>{
   if(!window.zhytTimerInterval)window.zhytTimerInterval=setInterval(updateTimer,1000);
 });
  document.getElementById("prevSection").addEventListener("click",()=>showSection(current-1));
-document.getElementById("nextSection").addEventListener("click",()=>{if(current<sections.length-1)showSection(current+1);else toast("모든 교육 항목이 완료되었습니다.")});
-function handleAnswerChange(e){if(e.target.dataset.answer){refreshSelections();progress();clearTimeout(window.saveDelay);window.saveDelay=setTimeout(()=>{const data={};flat.forEach(x=>data[x.id]=document.getElementById(x.id).value);localStorage.setItem("zhyt-assessment",JSON.stringify(data))},650)}}document.addEventListener("input",handleAnswerChange);document.addEventListener("change",handleAnswerChange);
-window.addEventListener("beforeunload",()=>{if(started)save()});
+document.getElementById("nextSection").addEventListener("click",()=>{if(current<sections.length-1)showSection(current+1);else zhytSubmitAssessment()});
+function handleAnswerChange(e){if(e.target.dataset.answer){refreshSelections();progress();clearTimeout(window.saveDelay);window.saveDelay=setTimeout(()=>{const data=zhytCollectAnswers();localStorage.setItem("zhyt-assessment",JSON.stringify(data));zhytSaveRemote()},850)}}document.addEventListener("input",handleAnswerChange);document.addEventListener("change",handleAnswerChange);
+window.addEventListener("beforeunload",()=>{if(started){const data=zhytCollectAnswers();localStorage.setItem("zhyt-assessment",JSON.stringify(data));zhytSaveRemote(true)}});
 </script>
 </body></html>
 <style>
