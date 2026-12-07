@@ -264,4 +264,6 @@ window.addEventListener("beforeunload",()=>{if(started)save()});
  if(!note||!lift||!remove||!reattach)return;
  lift.addEventListener("click",()=>{note.classList.toggle("lifted");lift.textContent=note.classList.contains("lifted")?"Lower note":"Lift / lower"});
  remove.addEventListener("click",()=>{note.classList.add("removed");reattach.hidden=false});
- reattach.addEventListener("click",()=>{note.classList.remove("removed","lifted");lift.t
+ reattach.addEventListener("click",()=>{note.classList.remove("removed","lifted");lift.textContent="Lift / lower";reattach.hidden=true});
+})();
+</script>
