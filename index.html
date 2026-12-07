@@ -192,28 +192,41 @@ document.getElementById("openEnvelope").addEventListener("click",()=>{
   setTimeout(()=>showDocument(0),420);
 });
 const nextDocumentButton=document.getElementById("nextDocument");
- nextDocumentButton.type="button";
- nextDocumentButton.addEventListener("click",(event)=>{
-   event.preventDefault();event.stopPropagation();
-   if(nextDocumentButton.disabled)return;
-   if(documentIndex<documentSources.length-1){showDocument(documentIndex+1);return}
-   nextDocumentButton.disabled=true;playPaper();paperStack.classList.add("returning");document.getElementById("mainEnvelope").classList.add("returning");
-   document.getElementById("paperCounter").textContent="DOCUMENTS RETURNED";
-   nextDocumentButton.textContent="Documents placed inside";
-   setTimeout(()=>{
-     document.getElementById("paperDeck").style.display="none";
-     const c=document.querySelector(".envelope-caption");
-     c.querySelector("h2").textContent="Your assessment is ready.";
-     c.querySelector(".eyebrow").textContent="Documents reviewed · ZHYT SONG";
-     const take=document.getElementById("openEnvelope");take.textContent="Take the assessment →";take.id="takeExamNow";
-     take.addEventListener("click",()=>{
-       playPaper();document.getElementById("welcome").style.display="none";document.getElementById("app").classList.add("active");
-       started=true;if(!localStorage.getItem("zhyt-started"))localStorage.setItem("zhyt-started",String(Date.now()));
-       load();showSection(0);updateTimer();setInterval(updateTimer,1000);
-     });
-     c.scrollIntoView({behavior:"smooth",block:"center"});
-   },1100);
- });
+nextDocumentButton.type="button";
+nextDocumentButton.addEventListener("click",(event)=>{
+  event.preventDefault();event.stopPropagation();
+  if(nextDocumentButton.disabled)return;
+  if(documentIndex<documentSources.length-1){showDocument(documentIndex+1);return}
+  nextDocumentButton.disabled=true;
+  playPaper();
+  paperStack.classList.add("returning");
+  document.getElementById("mainEnvelope").classList.add("returning");
+  document.getElementById("paperCounter").textContent="DOCUMENTS RETURNED";
+  nextDocumentButton.textContent="Documents placed inside";
+  setTimeout(()=>{
+    document.getElementById("paperDeck").style.display="none";
+    document.getElementById("welcome").style.display="none";
+    const returnStage=document.getElementById("returnEnvelope");
+    returnStage.style.setProperty("display","block","important");
+    returnStage.scrollIntoView({behavior:"smooth",block:"center"});
+    const takeButton=document.getElementById("takeExam");
+    takeButton.textContent="Pegar a prova →";
+    takeButton.style.opacity="1";
+    takeButton.style.pointerEvents="auto";
+    takeButton.disabled=false;
+  },1100);
+});
+document.getElementById("takeExam").addEventListener("click",()=>{
+  playPaper();
+  document.getElementById("returnEnvelope").style.setProperty("display","none","important");
+  document.getElementById("app").classList.add("active");
+  started=true;
+  if(!localStorage.getItem("zhyt-started"))localStorage.setItem("zhyt-started",String(Date.now()));
+  load();
+  showSection(0);
+  updateTimer();
+  if(!window.zhytTimerInterval)window.zhytTimerInterval=setInterval(updateTimer,1000);
+});
  document.getElementById("prevSection").addEventListener("click",()=>showSection(current-1));
 document.getElementById("nextSection").addEventListener("click",()=>{if(current<sections.length-1)showSection(current+1);else toast("All training sections have been completed.")});
 function handleAnswerChange(e){if(e.target.dataset.answer){refreshSelections();progress();clearTimeout(window.saveDelay);window.saveDelay=setTimeout(()=>{const data={};flat.forEach(x=>data[x.id]=document.getElementById(x.id).value);localStorage.setItem("zhyt-assessment",JSON.stringify(data))},650)}}document.addEventListener("input",handleAnswerChange);document.addEventListener("change",handleAnswerChange);
