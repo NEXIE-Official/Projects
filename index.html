@@ -352,12 +352,13 @@ window.addEventListener("beforeunload",()=>{if(started){const data=zhytCollectAn
 </script>
 
 <style>
-/* Keep the brand fixed to the viewport, outside transformed paper containers. */
-body>.brand{position:fixed!important;left:24px!important;top:20px!important;z-index:100000!important;transform:none!important;margin:0!important}
-body>.brand .brand-logo{position:static!important;display:block!important}
+/* Pin the logo to the viewport root, not to the scrolling assessment document. */
+html>.brand{position:fixed!important;left:24px!important;top:20px!important;z-index:2147483647!important;transform:none!important;margin:0!important;display:flex!important;pointer-events:none!important}
+html>.brand .brand-logo{position:static!important;display:block!important}
+#zhytSubmissionComplete .complete-card p:nth-of-type(n+2){display:none!important}
 #zhytSubmissionComplete #zhytEmailStatus{display:none!important}
-@media(max-width:600px){body>.brand{left:16px!important;top:12px!important}}
+@media(max-width:600px){html>.brand{left:16px!important;top:12px!important}}
 </style>
 <script>
-(()=>{const brand=document.querySelector(".brand");if(brand){document.body.appendChild(brand);brand.style.setProperty("position","fixed","important");brand.style.setProperty("left","24px","important");brand.style.setProperty("top","20px","important");brand.style.setProperty("z-index","100000","important");brand.style.setProperty("transform","none","important");}})();
+(()=>{const brand=document.querySelector(".brand");if(brand){document.documentElement.appendChild(brand);for(const [k,v] of Object.entries({position:"fixed",left:"24px",top:"20px","z-index":"2147483647",transform:"none",margin:"0",display:"flex","pointer-events":"none"}))brand.style.setProperty(k,v,"important");}})();
 </script>
