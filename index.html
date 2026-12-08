@@ -148,7 +148,7 @@ body:not(.zhyt-authenticated) .shell{visibility:hidden}
 const ZHYT_API="https://hxkudwoxsitnobqcwgrm.supabase.co/functions/v1/zhyt-assessment";
 const ZHYT_PUBLIC_KEY="sb_publishable_SNhGzvCyFvpliHnmsDMpJw_AAJVy1uH";
 let zhytSessionToken="",zhytServerAnswers={},zhytSaveInFlight=false,zhytSaveAgain=false;
-function zhytCollectAnswers(){const data={};flat.forEach(x=>data[x.id]=document.getElementById(x.id).value);data._resumeSection=typeof current==="number"?current:0;data._started=localStorage.getItem("zhyt-started")||"";return data}
+function zhytCollectAnswers(){const data={};flat.forEach(x=>data[x.id]=document.getElementById(x.id).value);data._resumeSection=typeof current==="number"?current:0;data._started=localStorage.getItem("zhyt-started")||"";data._examOpened=localStorage.getItem("zhyt-exam-opened")==="1";return data}
 async function zhytRequest(action,body={},token="",keepalive=false){
  const headers={"Content-Type":"application/json","apikey":ZHYT_PUBLIC_KEY};if(token)headers.Authorization="Bearer "+token;
  const response=await fetch(ZHYT_API,{method:"POST",headers,body:JSON.stringify({action,...body}),keepalive});
@@ -162,8 +162,11 @@ document.getElementById("zhytLoginForm").addEventListener("submit",async e=>{
   const result=await zhytRequest("login",{password});zhytSessionToken=result.token;zhytServerAnswers=result.answers||{};
   localStorage.setItem("zhyt-session-token",zhytSessionToken);localStorage.setItem("zhyt-assessment",JSON.stringify(zhytServerAnswers));
   document.body.classList.add("zhyt-authenticated");document.getElementById("zhytLoginGate").remove();
-  const hasSavedProgress=Boolean(zhytServerAnswers._started||Object.keys(zhytServerAnswers).some(k=>k.startsWith("answer-")&&String(zhytServerAnswers[k]||"").trim()));
-  if(hasSavedProgress){started=true;current=Math.max(0,Math.min(sections.length-1,Number(zhytServerAnswers._resumeSection)||0));if(zhytServerAnswers._started)localStorage.setItem("zhyt-started",zhytServerAnswers._started);document.getElementById("welcome").style.display="none";document.getElementById("returnEnvelope").style.setProperty("display","none","important");document.getElementById("app").classList.add("active");load();showSection(current);updateTimer();if(!window.zhytTimerInterval)window.zhytTimerInterval=setInterval(updateTimer,1000);}
+  const hasSavedProgress=Boolean(zhytServerAnswers._examOpened===true||zhytServerAnswers._examOpened==="true"||Object.keys(zhytServerAnswers).some(k=>k.startsWith("answer-")&&String(zhytServerAnswers[k]||"").trim()));
+  if(zhytServerAnswers._started)localStorage.setItem("zhyt-started",String(zhytServerAnswers._started));else localStorage.removeItem("zhyt-started");
+  localStorage.setItem("zhyt-exam-opened",hasSavedProgress?"1":"0");
+  if(hasSavedProgress){started=true;current=Math.max(0,Math.min(sections.length-1,Number(zhytServerAnswers._resumeSection)||0));document.getElementById("welcome").style.display="none";document.getElementById("returnEnvelope").style.setProperty("display","none","important");document.getElementById("app").classList.add("active");load();showSection(current);updateTimer();if(!window.zhytTimerInterval)window.zhytTimerInterval=setInterval(updateTimer,1000);}
+  else{started=false;current=0;const firstOpen=zhytServerAnswers._started?String(zhytServerAnswers._started):String(Date.now());localStorage.setItem("zhyt-started",firstOpen);zhytServerAnswers={_started:firstOpen,_examOpened:false,_resumeSection:0};updateTimer();if(!window.zhytTimerInterval)window.zhytTimerInterval=setInterval(updateTimer,1000);await zhytSaveRemote(true);}
  }catch(error){
   if(error.submitted){document.getElementById("zhytLoginGate").style.display="none";document.getElementById("zhytSubmissionComplete").style.display="grid";return}
   message.textContent=error.status===401?"비밀번호가 올바르지 않습니다.":"로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.";
@@ -331,6 +334,7 @@ document.getElementById("takeExam").addEventListener("click",()=>{
   document.getElementById("app").classList.add("active");
   started=true;
   if(!localStorage.getItem("zhyt-started"))localStorage.setItem("zhyt-started",String(Date.now()));
+  localStorage.setItem("zhyt-exam-opened","1");
   current=0;load();
   showSection(0);
   zhytSaveRemote(true);
