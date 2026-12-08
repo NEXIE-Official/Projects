@@ -166,7 +166,7 @@ document.getElementById("zhytLoginForm").addEventListener("submit",async e=>{
   if(zhytServerAnswers._started)localStorage.setItem("zhyt-started",String(zhytServerAnswers._started));else localStorage.removeItem("zhyt-started");
   localStorage.setItem("zhyt-exam-opened",hasSavedProgress?"1":"0");
   if(hasSavedProgress){started=true;current=Math.max(0,Math.min(sections.length-1,Number(zhytServerAnswers._resumeSection)||0));document.getElementById("welcome").style.display="none";document.getElementById("returnEnvelope").style.setProperty("display","none","important");document.getElementById("app").classList.add("active");load();showSection(current);updateTimer();if(!window.zhytTimerInterval)window.zhytTimerInterval=setInterval(updateTimer,1000);}
-  else{started=false;current=0;const firstOpen=zhytServerAnswers._started?String(zhytServerAnswers._started):String(Date.now());localStorage.setItem("zhyt-started",firstOpen);zhytServerAnswers={_started:firstOpen,_examOpened:false,_resumeSection:0};updateTimer();if(!window.zhytTimerInterval)window.zhytTimerInterval=setInterval(updateTimer,1000);await zhytSaveRemote(true);}
+  else{started=false;current=0;localStorage.removeItem("zhyt-started");localStorage.setItem("zhyt-exam-opened","0");zhytServerAnswers={_examOpened:false,_resumeSection:0};updateTimer();}
  }catch(error){
   if(error.submitted){document.getElementById("zhytLoginGate").style.display="none";document.getElementById("zhytSubmissionComplete").style.display="grid";return}
   message.textContent=error.status===401?"비밀번호가 올바르지 않습니다.":"로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.";
