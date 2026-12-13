@@ -159,7 +159,7 @@ document.getElementById("zhytLoginForm").addEventListener("submit",async e=>{
  e.preventDefault();const button=document.getElementById("zhytLoginButton"),message=document.getElementById("zhytLoginMessage"),password=document.getElementById("zhytPassword").value;
  button.disabled=true;button.textContent="확인 중…";message.textContent="";
  try{
-  const result=await zhytRequest("login",{password});zhytSessionToken=result.token;zhytServerAnswers=result.answers||{};
+  const result=await zhytRequest("login",{password});if(result.status==="submitted"){window.location.href="soo-min-review.html";return;}zhytSessionToken=result.token;zhytServerAnswers=result.answers||{};
   localStorage.setItem("zhyt-session-token",zhytSessionToken);localStorage.setItem("zhyt-assessment",JSON.stringify(zhytServerAnswers));
   document.body.classList.add("zhyt-authenticated");document.getElementById("zhytLoginGate").remove();
   const hasSavedProgress=Boolean(zhytServerAnswers._examOpened===true||zhytServerAnswers._examOpened==="true"||Object.keys(zhytServerAnswers).some(k=>k.startsWith("answer-")&&String(zhytServerAnswers[k]||"").trim()));
