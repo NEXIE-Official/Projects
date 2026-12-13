@@ -317,12 +317,14 @@ function zhytRenderReportBook(rawPages){
  const progress=document.getElementById("zhytBookProgress"),prev=document.getElementById("zhytBookPrev"),next=document.getElementById("zhytBookNext");
  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
  const notes={
-  4:["yellow","","Boa base comportamental, mas ainda falta consistência profissional. É necessário transformar boas intenções em decisões concretas e demonstrar maior autonomia, profundidade e capacidade de análise."]
+  2:["yellow","","Boa base comportamental, mas ainda falta consistência profissional. É necessário transformar boas intenções em decisões concretas e demonstrar maior autonomia, profundidade e capacidade de análise."]
  };
  const isHeading=t=>/^(?:\d{1,2}\.\s|[2-4]\.\d+\.\s|(?:Determinação|DETERMINAÇÃO|Falha\s+\d+\s*[—-]|FALHA\s+\d+\s*[—-]|Problema\s+\d+\s*[—-]|PROBLEMA\s+\d+\s*[—-]|Exigências para o próximo treinamento|EXIGÊNCIAS PARA O PRÓXIMO TREINAMENTO|O que você precisa preservar:?|O QUE VOCÊ PRECISA PRESERVAR:?|O que precisa melhorar:?|O QUE PRECISA MELHORAR:?|O que precisa ser corrigido|O QUE PRECISA SER CORRIGIDO|Conhecimentos que precisam ser desenvolvidos|CONHECIMENTOS QUE PRECISAM SER DESENVOLVIDOS|RESULTADO:|[A-ZÀ-Ú][A-ZÀ-Ú0-9\s—:.,/&()\-]{7,}$))/.test(t.trim());
  const bookPages=[];
- sourcePages.forEach((raw,sourceIndex)=>{
+ sourcePages.forEach((originalRaw,sourceIndex)=>{
   const sourceNo=sourceIndex+1;
+  if(sourceNo===3||sourceNo===4)return;
+  const raw=sourceNo===2?[sourcePages[1],sourcePages[2],sourcePages[3]].join("\n\n"):originalRaw;
   if(sourceNo===1){
    const cover=[
     '<div class="zhyt-report-line zhyt-report-cover-brand"><strong>ZHYT SONG</strong></div>',
@@ -358,11 +360,16 @@ function zhytRenderReportBook(rawPages){
    current=[];
    noteAllowed=false;
   };
-  blocks.forEach(block=>{
-   if(isHeading(block)&&current.length)push();
-   current.push(block);
-  });
-  push();
+  if(sourceNo===2){
+   current=blocks;
+   push();
+  }else{
+   blocks.forEach(block=>{
+    if(isHeading(block)&&current.length)push();
+    current.push(block);
+   });
+   push();
+  }
  });
  if(!bookPages.length)throw new Error("Relatório sem conteúdo.");
  function renderPage(n){
