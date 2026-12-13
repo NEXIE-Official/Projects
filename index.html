@@ -317,7 +317,7 @@ function zhytRenderReportBook(rawPages){
  const progress=document.getElementById("zhytBookProgress"),prev=document.getElementById("zhytBookPrev"),next=document.getElementById("zhytBookNext");
  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
  const notes={
-  2:["yellow","PARECER DO TREINAMENTO","Boa base comportamental, mas ainda falta consistência profissional. É necessário transformar boas intenções em decisões concretas e demonstrar maior autonomia, profundidade e capacidade de análise."],
+  2:["yellow","","Boa base comportamental, mas ainda falta consistência profissional. É necessário transformar boas intenções em decisões concretas e demonstrar maior autonomia, profundidade e capacidade de análise."],
   3:["pink","DEFICIÊNCIA","Expressões genéricas não substituem uma análise concreta."],
   4:["yellow","ATENÇÃO","A base é promissora, mas ainda precisa demonstrar consistência profissional."],
   5:["green","COMPETÊNCIA POSITIVA","Sensibilidade nas interações: competência a preservar."],
@@ -398,7 +398,9 @@ function zhytRenderReportBook(rawPages){
   let html=item.content;
   if(item.note){
    const note=item.note;
-   html='<aside class="zhyt-report-note '+note[0]+'"><i class="pin"></i><b>'+esc(note[1])+'</b>'+esc(note[2])+'</aside>'+html;
+   const noteTitle=note[1]?'<b>'+esc(note[1])+'</b>':"";
+   const noteHtml='<aside class="zhyt-report-note '+note[0]+'"><i class="pin"></i>'+noteTitle+esc(note[2])+'</aside>';
+   html += noteHtml;
   }
   text.innerHTML='<div class="zhyt-report-lines">'+html+'</div>';
   text.scrollTop=0;
