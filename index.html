@@ -93,6 +93,11 @@
 #zhytReportBook .zhyt-report-lines{display:block}
 #zhytReportBook .zhyt-report-line{display:block;white-space:normal;line-height:1.34;margin:0 0 7px}
 #zhytReportBook .zhyt-report-line.zhyt-report-heading{font-weight:800;line-height:1.2;margin:0 0 12px;break-after:avoid}
+#zhytReportBook .zhyt-report-cover-brand{font-size:19px;margin:0 0 2px}
+#zhytReportBook .zhyt-report-cover-department{font-size:11px;letter-spacing:.08em;margin:0 0 34px}
+#zhytReportBook .zhyt-report-cover-title{font-size:17px;line-height:1.3;margin:0 0 30px}
+#zhytReportBook .zhyt-report-cover-field{font-size:13px;line-height:1.5;margin:0 0 13px}
+#zhytReportBook .zhyt-report-cover-field strong{font-weight:800}
 #zhytReportBook .zhyt-report-note{position:relative;display:block;margin:4px 0 10px auto;width:min(220px,72%);padding:9px 11px 8px;box-shadow:0 4px 10px #17243a18;transform:rotate(.2deg);font:11px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#30313a}
 #zhytReportBook .zhyt-report-note b{display:block;font-size:9px;letter-spacing:.07em;margin-bottom:3px}
 #zhytReportBook .zhyt-report-note.yellow{background:#fff0a6}
@@ -343,6 +348,21 @@ function zhytRenderReportBook(rawPages){
  const bookPages=[];
  sourcePages.forEach((raw,sourceIndex)=>{
   const sourceNo=sourceIndex+1;
+  if(sourceNo===1){
+   const cover=[
+    '<div class="zhyt-report-line zhyt-report-cover-brand"><strong>ZHYT SONG</strong></div>',
+    '<div class="zhyt-report-line zhyt-report-cover-department">ARTIST DEVELOPMENT DEPARTMENT</div>',
+    '<div class="zhyt-report-line zhyt-report-cover-title"><strong>RELATÓRIO INDIVIDUAL DE DESEMPENHO E DESENVOLVIMENTO PROFISSIONAL</strong></div>',
+    '<div class="zhyt-report-line zhyt-report-cover-field"><strong>ARTISTA</strong>: SOO-MIN</div>',
+    '<div class="zhyt-report-line zhyt-report-cover-field"><strong>GRUPO</strong>: A.X.S</div>',
+    '<div class="zhyt-report-line zhyt-report-cover-field"><strong>AVALIAÇÃO</strong>: Official Artist Development Training — Phase I</div>',
+    '<div class="zhyt-report-line zhyt-report-cover-field"><strong>CLASSIFICAÇÃO</strong>: CONFIDENCIAL</div>',
+    '<div class="zhyt-report-line zhyt-report-cover-field"><strong>RESULTADO</strong>: APROVAÇÃO CONDICIONADA</div>',
+    '<div class="zhyt-report-line zhyt-report-cover-field"><strong>STATUS</strong>: DESENVOLVIMENTO COMPLEMENTAR OBRIGATÓRIO</div>'
+   ].join("");
+   bookPages.push({content:cover,note:null,sourceNo});
+   return;
+  }
   const blocks=raw.split(/\n\s*\n+/).map(x=>x.split("\n").map(y=>y.trim()).filter(Boolean).join(" ")).filter(Boolean);
   let current=[],noteAllowed=!blocks.some(block=>/^Soo-min\s*,?$/i.test(block));
   const push=()=>{
