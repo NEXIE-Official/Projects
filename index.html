@@ -317,35 +317,7 @@ function zhytRenderReportBook(rawPages){
  const progress=document.getElementById("zhytBookProgress"),prev=document.getElementById("zhytBookPrev"),next=document.getElementById("zhytBookNext");
  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
  const notes={
-  2:null,
-  3:null,
-  4:["yellow","","Boa base comportamental, mas ainda falta consistência profissional. É necessário transformar boas intenções em decisões concretas e demonstrar maior autonomia, profundidade e capacidade de análise."],
-  5:["green","COMPETÊNCIA POSITIVA","Sensibilidade nas interações: competência a preservar."],
-  6:["pink","DEFICIÊNCIA","Abandonar a dependência de respostas abstratas."],
-  7:["green","COMPETÊNCIA POSITIVA","Respeito aos limites emocionais dos fãs."],
-  8:["pink","DEFICIÊNCIA","Falha 1 — Fã decepcionado."],
-  9:["pink","DEFICIÊNCIA","Não fazer promessas permanentes em nome de outras integrantes."],
-  10:["yellow","ATENÇÃO","Ser firme sem ser ríspida."],
-  11:["pink","DEFICIÊNCIA","Respeito demonstrado, mas faltou capacidade de resolução."],
-  12:["yellow","ATENÇÃO","Respeitar o silêncio e o espaço também é uma forma de apoio."],
-  14:["yellow","ATENÇÃO","Responsabilidade profissional não significa ignorar limitações."],
-  16:["pink","DEFICIÊNCIA","A resposta não demonstrou suficientemente a competência artística."],
-  17:["blue","DESENVOLVIMENTO","Exigências para o próximo treinamento."],
-  18:["pink","PRIORIDADE MÁXIMA","Gestão de crises: insuficiente para atuação autônoma."],
-  19:["blue","DESENVOLVIMENTO","Critérios para comunicação oficial."],
-  20:["yellow","ATENÇÃO","Diferenciar silêncio estratégico de ausência de esclarecimento."],
-  21:["yellow","ATENÇÃO","Reconhecer sofrimento não significa admitir culpa inexistente."],
-  22:["pink","DEFICIÊNCIA","Ainda não está preparada para administrar crises autonomamente."],
-  23:["yellow","ATENÇÃO","A identidade artística não pode ser reduzida a três características."],
-  24:["blue","DESENVOLVIMENTO","Demonstrar conhecimento consistente da própria identidade."],
-  25:["pink","MENOR DESEMPENHO","Imagem pessoal, styling e apresentação visual."],
-  26:["blue","DESENVOLVIMENTO","Conhecimentos de imagem e styling a desenvolver."],
-  27:["purple","OBRIGATÓRIO","Módulo complementar de imagem e styling."],
-  28:["yellow","ATENÇÃO","Contradição identificada na reflexão de autocrítica."],
-  29:["blue","DESENVOLVIMENTO","Competências de autocrítica esperadas."],
-  30:["green","RESULTADO OFICIAL","Aprovação condicionada."],
-  31:["yellow","ATENÇÃO","Exigências de comportamento profissional."],
-  32:["blue","COBRANÇA FUTURA","Evolução avaliada por resultados demonstráveis."]
+  4:["yellow","","Boa base comportamental, mas ainda falta consistência profissional. É necessário transformar boas intenções em decisões concretas e demonstrar maior autonomia, profundidade e capacidade de análise."]
  };
  const isHeading=t=>/^(?:\d{1,2}\.\s|[2-4]\.\d+\.\s|(?:Determinação|DETERMINAÇÃO|Falha\s+\d+\s*[—-]|FALHA\s+\d+\s*[—-]|Problema\s+\d+\s*[—-]|PROBLEMA\s+\d+\s*[—-]|Exigências para o próximo treinamento|EXIGÊNCIAS PARA O PRÓXIMO TREINAMENTO|O que você precisa preservar:?|O QUE VOCÊ PRECISA PRESERVAR:?|O que precisa melhorar:?|O QUE PRECISA MELHORAR:?|O que precisa ser corrigido|O QUE PRECISA SER CORRIGIDO|Conhecimentos que precisam ser desenvolvidos|CONHECIMENTOS QUE PRECISAM SER DESENVOLVIDOS|RESULTADO:|[A-ZÀ-Ú][A-ZÀ-Ú0-9\s—:.,/&()\-]{7,}$))/.test(t.trim());
  const bookPages=[];
