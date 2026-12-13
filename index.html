@@ -118,7 +118,7 @@ body:not(.zhyt-authenticated) .shell{visibility:hidden}
 .zhyt-book-page:after{content:"";position:absolute;right:0;bottom:0;width:58px;height:58px;background:linear-gradient(135deg,transparent 48%,#e5e1d9 49%,#fff 58%);opacity:.72;pointer-events:none}
 .zhyt-book-page-head,.zhyt-book-page-foot{display:flex;justify-content:space-between;gap:12px;color:#8992a0;font-size:9px;font-weight:800;letter-spacing:.15em}
 .zhyt-book-page-head{padding-bottom:13px;border-bottom:1px solid #e9e5de}
-#zhytBookPageText{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,1.55vw,15px);line-height:1.72;color:#252b36;margin:clamp(24px,5vh,50px) 0;max-height:calc(100dvh - 360px);overflow:auto;scrollbar-width:thin}
+#zhytBookPageText{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,1.55vw,15px);line-height:1.72;color:#252b36;margin:clamp(24px,5vh,50px) 0;max-height:calc(100dvh - 360px);overflow:hidden;scrollbar-width:none}
 .zhyt-book-page-foot{position:absolute;bottom:22px;left:clamp(20px,5vw,58px);right:clamp(20px,5vw,58px);padding-top:12px;border-top:1px solid #e9e5de;font-size:8px}
 .zhyt-book-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0 6px}
 .zhyt-book-nav{background:#fff;border:1px solid #dfe4ec;color:#26344c;border-radius:999px;padding:11px 17px;font-size:12px;font-weight:750;min-width:145px}
@@ -129,7 +129,7 @@ body:not(.zhyt-authenticated) .shell{visibility:hidden}
 .zhyt-book-page.turn-forward{animation:zhytTurnForward .42s ease both}.zhyt-book-page.turn-back{animation:zhytTurnBack .42s ease both}
 @keyframes zhytTurnForward{0%{transform:rotateY(0);opacity:1}45%{transform:rotateY(-22deg);opacity:.75}100%{transform:rotateY(0);opacity:1}}
 @keyframes zhytTurnBack{0%{transform:rotateY(0);opacity:1}45%{transform:rotateY(18deg);opacity:.75}100%{transform:rotateY(0);opacity:1}}
-@media(max-width:600px){#zhytReportBook{padding:12px 10px 18px}.zhyt-book-shell{min-height:calc(100dvh - 30px)}.zhyt-book-top{padding:5px 3px 12px}.zhyt-book-brand{font-size:11px}.zhyt-book-confidential{font-size:8px}.zhyt-book-stage{padding:16px 0}.zhyt-book-object,.zhyt-book-page{min-height:min(650px,calc(100dvh - 205px))}.zhyt-book-page{padding:22px 18px 42px}#zhytBookPageText{font-size:12px;line-height:1.65;max-height:calc(100dvh - 290px);margin:24px 0}.zhyt-book-page-foot{left:18px;right:18px;bottom:17px;font-size:7px}.zhyt-book-controls{gap:6px}.zhyt-book-nav{min-width:0;padding:10px 11px;font-size:10px}.zhyt-book-progress{max-width:66px;font-size:10px}}
+@media(max-width:600px){#zhytReportBook{padding:12px 10px 18px}.zhyt-book-shell{min-height:calc(100dvh - 30px)}.zhyt-book-top{padding:5px 3px 12px}.zhyt-book-brand{font-size:11px}.zhyt-book-confidential{font-size:8px}.zhyt-book-stage{padding:16px 0}.zhyt-book-object,.zhyt-book-page{min-height:min(650px,calc(100dvh - 205px))}.zhyt-book-page{padding:22px 18px 42px}#zhytBookPageText{font-size:12px;line-height:1.65;max-height:calc(100dvh - 290px);margin:24px 0;overflow:hidden}.zhyt-book-page-foot{left:18px;right:18px;bottom:17px;font-size:7px}.zhyt-book-controls{gap:6px}.zhyt-book-nav{min-width:0;padding:10px 11px;font-size:10px}.zhyt-book-progress{max-width:66px;font-size:10px}}
 </style>
 </head>
 <body>
@@ -248,6 +248,12 @@ function zhytRenderReportBook(pages){
   void page.offsetWidth;
   if(direction)page.classList.add(direction>0?"turn-forward":"turn-back");
   text.textContent=pages[pageIndex];
+  let fittedSize=window.innerWidth<600?12:15;
+  const minimumSize=window.innerWidth<600?8.5:10;
+  text.style.fontSize=fittedSize+"px";
+  while(text.scrollHeight>text.clientHeight+1 && fittedSize>minimumSize){
+   fittedSize-=0.25;text.style.fontSize=fittedSize+"px";
+  }
   const label=String(pageIndex+1).padStart(2,"0")+" / "+String(pages.length).padStart(2,"0");
   number.textContent=label;counter.textContent=label;
   progress.style.width=((pageIndex+1)/pages.length*100)+"%";
