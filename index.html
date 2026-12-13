@@ -367,7 +367,7 @@ function zhytRenderReportBook(rawPages){
    return;
   }
   const blocks=raw.split(/\n\s*\n+/).map(x=>x.split("\n").map(y=>y.trim()).filter(Boolean).join(" ")).filter(Boolean);
-  let current=[],noteAllowed=!blocks.some(block=>/^Soo-min\s*,?$/i.test(block));
+  let current=[],noteAllowed=sourceNo===2||!blocks.some(block=>/^Soo-min\s*,?$/i.test(block));
   const push=()=>{
    if(!current.length)return;
    const content=current.map((block,index)=>{
