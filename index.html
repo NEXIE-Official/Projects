@@ -343,7 +343,7 @@ function zhytRenderReportBook(rawPages){
   24:["blue","DESENVOLVIMENTO","Demonstrar conhecimento consistente da própria identidade artística."],
   25:["red priority","MENOR DESEMPENHO","IMAGEM PESSOAL, STYLING E APRESENTAÇÃO VISUAL — área de menor desempenho do treinamento."],
   26:["blue","DESENVOLVIMENTO","Seis conhecimentos que precisam ser desenvolvidos."],
-  27:["blue","OBRIGATÓRIO","Módulo complementar de imagem e styling obrigatório."],
+  27:["purple","OBRIGATÓRIO","Módulo complementar de imagem e styling obrigatório."],
   28:["orange","ATENÇÃO","Autocrítica: a contradição entre reconhecer dificuldades e afirmar que não mudaria nenhuma resposta precisa ser esclarecida."],
   29:["blue","DESENVOLVIMENTO","Seis competências de autocrítica esperadas."],
   30:["green","RESULTADO OFICIAL","APROVAÇÃO CONDICIONADA — resultado oficial. O significado da classificação deve ser compreendido integralmente."],
@@ -393,6 +393,9 @@ function zhytRenderReportBook(rawPages){
    const safe=esc(phrase),idx=html.indexOf(safe);
    if(idx>=0)html=html.slice(0,idx)+'<span class="zhyt-report-callout">'+html.slice(idx,idx+safe.length)+'</span>'+html.slice(idx+safe.length);
   }
+  if([17,19,26,29].includes(p))html=html.replace(/(<div class="zhyt-report-line[^"]*">)([\\s\\S]*?)(<\\/div>)/g,'$1<mark class="zhyt-mark blue">$2</mark>$3');
+  if(p===31)html=html.replace(/(<div class="zhyt-report-line[^"]*">)([\\s\\S]*?)(<\\/div>)/g,'$1<mark class="zhyt-mark yellow">$2</mark>$3');
+  if(p===5||p===7)html=html.replace(/(<div class="zhyt-report-line[^"]*">)([^<]*(?:sensibilidade|limites emocionais|fãs)[^<]*)(<\\/div>)/gi,'$1<mark class="zhyt-mark green">$2</mark>$3');
   const note=notes[p];
   if(note)html='<aside class="zhyt-report-note '+note[0]+'"><i class="pin"></i><b>'+note[1]+'</b>'+note[2]+'</aside>'+html;
   text.innerHTML='<div class="zhyt-report-lines">'+html+'</div>';
