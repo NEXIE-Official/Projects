@@ -339,12 +339,12 @@ function zhytRenderReportBook(rawPages){
   31:["yellow","ATENÇÃO","Exigências de comportamento profissional."],
   32:["blue","COBRANÇA FUTURA","Evolução avaliada por resultados demonstráveis."]
  };
- const isHeading=t=>/^(?:\d{1,2}\.\s|[2-4]\.\d+\.\s|(?:DETERMINAÇÃO|FALHA\s+\d+\s*[—-]|PROBLEMA\s+\d+\s*[—-]|EXIGÊNCIAS PARA O PRÓXIMO TREINAMENTO|O QUE VOCÊ PRECISA PRESERVAR:?|O QUE PRECISA MELHORAR:?|O QUE PRECISA SER CORRIGIDO|CONHECIMENTOS QUE PRECISAM SER DESENVOLVIDOS|RESULTADO:|[A-ZÀ-Ú][A-ZÀ-Ú0-9\s—:.,/&()\-]{7,}$))/i.test(t.trim());
+ const isHeading=t=>/^(?:\d{1,2}\.\s|[2-4]\.\d+\.\s|(?:Determinação|DETERMINAÇÃO|Falha\s+\d+\s*[—-]|FALHA\s+\d+\s*[—-]|Problema\s+\d+\s*[—-]|PROBLEMA\s+\d+\s*[—-]|Exigências para o próximo treinamento|EXIGÊNCIAS PARA O PRÓXIMO TREINAMENTO|O que você precisa preservar:?|O QUE VOCÊ PRECISA PRESERVAR:?|O que precisa melhorar:?|O QUE PRECISA MELHORAR:?|O que precisa ser corrigido|O QUE PRECISA SER CORRIGIDO|Conhecimentos que precisam ser desenvolvidos|CONHECIMENTOS QUE PRECISAM SER DESENVOLVIDOS|RESULTADO:|[A-ZÀ-Ú][A-ZÀ-Ú0-9\s—:.,/&()\-]{7,}$))/.test(t.trim());
  const bookPages=[];
  sourcePages.forEach((raw,sourceIndex)=>{
   const sourceNo=sourceIndex+1;
   const blocks=raw.split(/\n\s*\n+/).map(x=>x.split("\n").map(y=>y.trim()).filter(Boolean).join(" ")).filter(Boolean);
-  let current=[],noteAllowed=!/^\s*Soo-min\s*,/i.test(raw);
+  let current=[],noteAllowed=!blocks.some(block=>/^Soo-min\s*,?$/i.test(block));
   const push=()=>{
    if(!current.length)return;
    const content=current.map((block,index)=>{
