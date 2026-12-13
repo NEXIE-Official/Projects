@@ -110,6 +110,7 @@
 #zhytReportBook .zhyt-report-note.priority{width:100%;font-weight:700}
 #zhytReportBook .zhyt-report-note .pin{position:absolute;top:-6px;left:18px;width:11px;height:11px;border-radius:50%;background:#b84c4c;border:1px solid white}
 #zhytReportBook .zhyt-mark.red{background:#ffb9b9}
+#zhytReportBook .zhyt-mark.orange{background:#ffe0bd}
 #zhytReportBook .zhyt-report-callout{display:block;padding:9px 11px;border:3px solid #2774c8;margin:10px 0;font-weight:800}
 #zhytReportBook .zhyt-report-circle{display:inline-block;border:2px solid #21864b;border-radius:50%;padding:3px 8px;font-weight:900}
 
@@ -322,7 +323,7 @@ function zhytRenderReportBook(rawPages){
  const notes={
   2:["yellow","ATENÇÃO","Uma boa intenção não garante uma boa execução. O resultado precisa corresponder à intenção."],
   3:["pink","DEFICIÊNCIA","Evite expressões abstratas no lugar de análise concreta."],
-  4:["green","COMPETÊNCIA POSITIVA","Base promissora reconhecida. Preserve o que já está bem desenvolvido."],
+  4:["yellow","ATENÇÃO","A base é promissora, mas a intenção precisa se traduzir em execução consistente."],
   5:["green","COMPETÊNCIA POSITIVA","Sensibilidade nas interações: qualidade a preservar."],
   6:["pink","DEFICIÊNCIA","Desenvolver respostas concretas e abandonar a dependência de abstrações."],
   7:["green","COMPETÊNCIA POSITIVA","Respeito aos limites emocionais dos fãs."],
@@ -334,17 +335,17 @@ function zhytRenderReportBook(rawPages){
   14:["yellow","ATENÇÃO","Responsabilidade profissional exige reconhecer as próprias limitações."],
   16:["pink","DEFICIÊNCIA","A resposta não comprovou suficientemente a competência artística."],
   17:["blue","DESENVOLVIMENTO","Sete exigências para o próximo treinamento. Estudar e cumprir todos os pontos."],
-  18:["red priority","PRIORIDADE MÁXIMA","GESTÃO DE CRISES — desempenho insuficiente para atuação autônoma. Uma das deficiências mais importantes."],
+  18:["pink","DEFICIÊNCIA","PRIORIDADE MÁXIMA — gestão de crises: desempenho insuficiente para atuação autônoma."],
   19:["blue","DESENVOLVIMENTO","Seis critérios obrigatórios para um comunicado oficial."],
   20:["yellow","ATENÇÃO","Distinguir silêncio estratégico de ausência de esclarecimento."],
   21:["yellow","ATENÇÃO","Reconhecer sofrimento não significa admitir culpa inexistente."],
   22:["pink","DEFICIÊNCIA","Ainda não está preparada para administrar crises autonomamente."],
   23:["yellow","ATENÇÃO","A identidade artística precisa ir além de três características."],
   24:["blue","DESENVOLVIMENTO","Demonstrar conhecimento consistente da própria identidade artística."],
-  25:["red priority","MENOR DESEMPENHO","IMAGEM PESSOAL, STYLING E APRESENTAÇÃO VISUAL — área de menor desempenho do treinamento."],
+  25:["pink","DEFICIÊNCIA","MENOR DESEMPENHO — imagem pessoal, styling e apresentação visual."],
   26:["blue","DESENVOLVIMENTO","Seis conhecimentos que precisam ser desenvolvidos."],
   27:["purple","OBRIGATÓRIO","Módulo complementar de imagem e styling obrigatório."],
-  28:["orange","ATENÇÃO","Autocrítica: a contradição entre reconhecer dificuldades e afirmar que não mudaria nenhuma resposta precisa ser esclarecida."],
+  28:["yellow","ATENÇÃO","Autocrítica: observar a contradição entre reconhecer dificuldades e afirmar que não mudaria nenhuma resposta."],
   29:["blue","DESENVOLVIMENTO","Seis competências de autocrítica esperadas."],
   30:["green","RESULTADO OFICIAL","APROVAÇÃO CONDICIONADA — resultado oficial. O significado da classificação deve ser compreendido integralmente."],
   31:["yellow","ATENÇÃO","Cinco exigências de comportamento profissional."],
@@ -354,6 +355,8 @@ function zhytRenderReportBook(rawPages){
   2:[["Uma boa intenção não representa necessariamente uma boa execução.","yellow"]],
   3:[["Essas expressões não são incorretas. O problema é utilizá-las como substitutas de uma análise.","pink"]],
   4:[["Você possui uma base promissora","yellow"]],
+  5:[["sensibilidade","green"]],
+  7:[["limites emocionais","green"]],
   6:[["Você precisa abandonar a dependência de respostas abstratas.","pink"]],
   9:[["Não cabe a você fazer promessas permanentes em nome de outras integrantes.","pink"]],
   10:[["Ser firme não significa ser ríspida.","yellow"]],
@@ -369,6 +372,7 @@ function zhytRenderReportBook(rawPages){
   24:[["Você precisa demonstrar que conhece sua identidade","blue"]],
   25:[["ABAIXO DO PADRÃO ESPERADO.","red"]],
   27:[["Será obrigatório realizar um módulo complementar de imagem e styling.","blue"]],
+  28:[["não mudaria nenhuma resposta","orange"]],
   30:[["APROVAÇÃO CONDICIONADA","green"]],
   32:[["Sua evolução será avaliada por resultados demonstráveis, não apenas por intenções.","blue"]]
  };
@@ -393,9 +397,8 @@ function zhytRenderReportBook(rawPages){
    const safe=esc(phrase),idx=html.indexOf(safe);
    if(idx>=0)html=html.slice(0,idx)+'<span class="zhyt-report-callout">'+html.slice(idx,idx+safe.length)+'</span>'+html.slice(idx+safe.length);
   }
-  if([17,19,26,29].includes(p))html=html.replace(/(<div class="zhyt-report-line[^"]*">)([\\s\\S]*?)(<\\/div>)/g,'$1<mark class="zhyt-mark blue">$2</mark>$3');
-  if(p===31)html=html.replace(/(<div class="zhyt-report-line[^"]*">)([\\s\\S]*?)(<\\/div>)/g,'$1<mark class="zhyt-mark yellow">$2</mark>$3');
-  if(p===5||p===7)html=html.replace(/(<div class="zhyt-report-line[^"]*">)([^<]*(?:sensibilidade|limites emocionais|fãs)[^<]*)(<\\/div>)/gi,'$1<mark class="zhyt-mark green">$2</mark>$3');
+  if([17,19,26,29].includes(p))html=html.replace(/(<div class="zhyt-report-line(?![^"]*zhyt-report-heading)[^"]*">)(?!\s*<)([\s\S]*?)(<\/div>)/g,'$1<mark class="zhyt-mark blue">$2</mark>$3');
+  if(p===31)html=html.replace(/(<div class="zhyt-report-line(?![^"]*zhyt-report-heading)[^"]*">)(?!\s*<)([\s\S]*?)(<\/div>)/g,'$1<mark class="zhyt-mark yellow">$2</mark>$3');
   const note=notes[p];
   if(note)html='<aside class="zhyt-report-note '+note[0]+'"><i class="pin"></i><b>'+note[1]+'</b>'+note[2]+'</aside>'+html;
   text.innerHTML='<div class="zhyt-report-lines">'+html+'</div>';
