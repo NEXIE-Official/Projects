@@ -101,7 +101,8 @@
 #zhytReportBook .zhyt-report-cover-title{font-size:17px;line-height:1.3;margin:0 0 30px}
 #zhytReportBook .zhyt-report-cover-field{font-size:13px;line-height:1.5;margin:0 0 13px}
 #zhytReportBook .zhyt-report-cover-field strong{font-weight:800}
-#zhytReportBook .zhyt-report-note{position:relative;display:block;margin:4px 0 10px auto;width:min(220px,72%);padding:9px 11px 8px;box-shadow:0 4px 10px #17243a18;transform:rotate(.2deg);font:11px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#30313a}
+#zhytReportBook .zhyt-report-note{position:absolute;right:24px;bottom:48px;z-index:5;display:block;margin:0;width:min(220px,72%);padding:9px 11px 8px;box-shadow:0 4px 10px #17243a18;transform:rotate(.2deg);font:11px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#30313a}
+#zhytReportBook #zhytBookPageText{padding-bottom:105px!important}
 #zhytReportBook .zhyt-report-note b{display:block;font-size:9px;letter-spacing:.07em;margin-bottom:3px}
 #zhytReportBook .zhyt-report-note.yellow{background:#fff0a6}
 #zhytReportBook .zhyt-report-note.pink{background:#ffd8e3}
@@ -351,7 +352,7 @@ function zhytRenderReportBook(rawPages){
     let safe=esc(display);
     if(sourceNo>=2&&sourceNo<=4){
      safe=safe.replace("uma boa intenção não representa necessariamente uma boa execução.",'<mark class="zhyt-highlight-yellow">uma boa intenção não representa necessariamente uma boa execução.</mark>');
-     safe=safe.replace("Essas expressões não são incorretas. O problema é utilizá-las como substitutas de uma análise.",'<mark class="zhyt-highlight-pink">Essas expressões não são incorretas. O problema é utilizá-las como substitutas de uma análise.</mark>');
+     safe=safe.replace(/Essas\\s+expressões\\s+não\\s+são\\s+incorretas\\.\\s+O\\s+problema\\s+é\\s+utilizá-las\\s+como\\s+substitutas\\s+de\\s+uma\\s+análise\\./i,'<mark class="zhyt-highlight-pink">safe=safe.replace("Essas expressões não são incorretas. O problema é utilizá-las como substitutas de uma análise.",'<mark class="zhyt-highlight-pink">Essas expressões não são incorretas. O problema é utilizá-las como substitutas de uma análise.</mark>');</mark>');
      safe=safe.replace("Você possui uma base promissora, mas ainda não demonstra consistência profissional em todas as competências avaliadas.",'<mark class="zhyt-highlight-yellow">Você possui uma base promissora, mas ainda não demonstra consistência profissional em todas as competências avaliadas.</mark>');
     }
     return '<div class="zhyt-report-line'+(heading?' zhyt-report-heading':'')+(sourceNo===2&&display==="PARECER GERAL DO TREINAMENTO"?' zhyt-report-opinion-title':'')+'">'+safe+'</div>';
@@ -374,14 +375,14 @@ function zhytRenderReportBook(rawPages){
  if(!bookPages.length)throw new Error("Relatório sem conteúdo.");
  function renderPage(n){
   const item=bookPages[n];
-  let html=item.content;
+  text.innerHTML='<div class="zhyt-report-lines">'+item.content+'</div>';
+  page.querySelectorAll(".zhyt-report-note").forEach(node=>node.remove());
   if(item.note){
    const note=item.note;
    const noteTitle=note[1]?'<b>'+esc(note[1])+'</b>':"";
    const noteHtml='<aside class="zhyt-report-note '+note[0]+'"><i class="pin"></i>'+noteTitle+esc(note[2])+'</aside>';
-   html += noteHtml;
+   page.insertAdjacentHTML("beforeend",noteHtml);
   }
-  text.innerHTML='<div class="zhyt-report-lines">'+html+'</div>';
   text.scrollTop=0;
   const label=String(n+1).padStart(2,"0")+" / "+bookPages.length;
   number.textContent=label;counter.textContent=label;progress.style.width=((n+1)/bookPages.length*100)+"%";
