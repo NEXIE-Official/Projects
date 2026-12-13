@@ -317,9 +317,9 @@ function zhytRenderReportBook(rawPages){
  const progress=document.getElementById("zhytBookProgress"),prev=document.getElementById("zhytBookPrev"),next=document.getElementById("zhytBookNext");
  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
  const notes={
-  2:["yellow","","Boa base comportamental, mas ainda falta consistência profissional. É necessário transformar boas intenções em decisões concretas e demonstrar maior autonomia, profundidade e capacidade de análise."],
-  3:["pink","DEFICIÊNCIA","Expressões genéricas não substituem uma análise concreta."],
-  4:["yellow","ATENÇÃO","A base é promissora, mas ainda precisa demonstrar consistência profissional."],
+  2:null,
+  3:null,
+  4:["yellow","","Boa base comportamental, mas ainda falta consistência profissional. É necessário transformar boas intenções em decisões concretas e demonstrar maior autonomia, profundidade e capacidade de análise."],
   5:["green","COMPETÊNCIA POSITIVA","Sensibilidade nas interações: competência a preservar."],
   6:["pink","DEFICIÊNCIA","Abandonar a dependência de respostas abstratas."],
   7:["green","COMPETÊNCIA POSITIVA","Respeito aos limites emocionais dos fãs."],
@@ -375,7 +375,7 @@ function zhytRenderReportBook(rawPages){
     if(sourceNo===2&&/^01\.\s*PARECER GERAL DO TREINAMENTO$/i.test(display))display="PARECER GERAL DO TREINAMENTO";
     const heading=sourceNo===2&&display==="PARECER GERAL DO TREINAMENTO"?true:isHeading(display);
     let safe=esc(display);
-    if(sourceNo===2){
+    if(sourceNo>=2&&sourceNo<=4){
      safe=safe.replace("uma boa intenção não representa necessariamente uma boa execução.",'<mark class="zhyt-highlight-yellow">uma boa intenção não representa necessariamente uma boa execução.</mark>');
      safe=safe.replace("Essas expressões não são incorretas. O problema é utilizá-las como substitutas de uma análise.",'<mark class="zhyt-highlight-pink">Essas expressões não são incorretas. O problema é utilizá-las como substitutas de uma análise.</mark>');
      safe=safe.replace("Você possui uma base promissora, mas ainda não demonstra consistência profissional em todas as competências avaliadas.",'<mark class="zhyt-highlight-yellow">Você possui uma base promissora, mas ainda não demonstra consistência profissional em todas as competências avaliadas.</mark>');
