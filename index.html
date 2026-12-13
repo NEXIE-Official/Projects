@@ -107,14 +107,14 @@ body:not(.zhyt-authenticated) .shell{visibility:hidden}
 
 \n<style id="requested-visual-adjustments">\n/* Keep the staple attached to the active sheet, not the empty space above it. */\n.section.panel>.exam-paper-clip{position:absolute!important;top:-12px!important;left:34px!important;right:auto!important;z-index:30!important;width:38px!important;height:14px!important;margin:0!important;pointer-events:none!important}\n/* Remove the extra decorative sheet tabs/edges marked for removal. */\n.exam-paper-stack:before,.exam-paper-stack:after{display:none!important;content:none!important}\n/* The navigation footer stays in normal document flow and scrolls out of view. */\n.footer-nav,.footer-note{position:static!important;inset:auto!important;transform:none!important}\n</style>\n
 <style>
-#zhytReportBook{display:none;position:fixed;inset:0;z-index:100001;overflow:auto;background:radial-gradient(ellipse at 50% 38%,#fff 0,#f3f5f9 56%,#e9edf4 100%);color:#182238;padding:24px 18px 30px}
-#zhytReportBook .zhyt-book-shell{width:min(940px,100%);min-height:calc(100dvh - 54px);margin:auto;display:flex;flex-direction:column}
+#zhytReportBook{display:none;position:fixed;inset:0;z-index:100001;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#fff 0,#f3f5f9 56%,#e9edf4 100%);color:#182238;padding:24px 18px 30px}
+#zhytReportBook .zhyt-book-shell{width:min(940px,100%);height:calc(100dvh - 54px);min-height:0;margin:auto;display:flex;flex-direction:column}
 .zhyt-book-top{display:flex;justify-content:space-between;align-items:center;padding:8px 4px 18px;border-bottom:1px solid #dfe4ec;gap:12px}
 .zhyt-book-brand{font-size:13px;font-weight:900;letter-spacing:.22em}.zhyt-book-confidential{font-size:10px;letter-spacing:.16em;color:#788397;text-align:right}
-.zhyt-book-stage{flex:1;display:grid;place-items:center;padding:22px 0;perspective:1800px}
-.zhyt-book-object{position:relative;width:min(760px,100%);min-height:min(690px,calc(100dvh - 240px));padding:0 0 0 13px;filter:drop-shadow(0 22px 34px #26365320)}
+.zhyt-book-stage{flex:1;min-height:0;display:grid;place-items:center;padding:22px 0;perspective:1800px}
+.zhyt-book-object{position:relative;width:min(760px,100%);height:min(690px,calc(100dvh - 240px));min-height:0;padding:0 0 0 13px;filter:drop-shadow(0 22px 34px #26365320)}
 .zhyt-book-spine{position:absolute;z-index:2;left:0;top:0;bottom:0;width:22px;border-radius:5px 0 0 5px;background:linear-gradient(90deg,#182238,#34435f 55%,#1c2940);box-shadow:inset -3px 0 5px #ffffff24}
-.zhyt-book-page{position:relative;min-height:min(690px,calc(100dvh - 240px));height:100%;background:#fffdf9;border:1px solid #e5e0d7;border-radius:0 7px 7px 0;padding:clamp(22px,4.5vw,54px) clamp(20px,5vw,58px) 42px;transform-origin:left center;box-shadow:inset 13px 0 17px -18px #17243a;overflow:hidden}
+.zhyt-book-page{position:relative;min-height:0;height:100%;background:#fffdf9;border:1px solid #e5e0d7;border-radius:0 7px 7px 0;padding:clamp(22px,4.5vw,54px) clamp(20px,5vw,58px) 42px;transform-origin:left center;box-shadow:inset 13px 0 17px -18px #17243a;overflow:hidden}
 .zhyt-book-page:after{content:"";position:absolute;right:0;bottom:0;width:58px;height:58px;background:linear-gradient(135deg,transparent 48%,#e5e1d9 49%,#fff 58%);opacity:.72;pointer-events:none}
 .zhyt-book-page-head,.zhyt-book-page-foot{display:flex;justify-content:space-between;gap:12px;color:#8992a0;font-size:9px;font-weight:800;letter-spacing:.15em}
 .zhyt-book-page-head{padding-bottom:13px;border-bottom:1px solid #e9e5de}
@@ -129,7 +129,7 @@ body:not(.zhyt-authenticated) .shell{visibility:hidden}
 .zhyt-book-page.turn-forward{animation:zhytTurnForward .42s ease both}.zhyt-book-page.turn-back{animation:zhytTurnBack .42s ease both}
 @keyframes zhytTurnForward{0%{transform:rotateY(0);opacity:1}45%{transform:rotateY(-22deg);opacity:.75}100%{transform:rotateY(0);opacity:1}}
 @keyframes zhytTurnBack{0%{transform:rotateY(0);opacity:1}45%{transform:rotateY(18deg);opacity:.75}100%{transform:rotateY(0);opacity:1}}
-@media(max-width:600px){#zhytReportBook{padding:12px 10px 18px}.zhyt-book-shell{min-height:calc(100dvh - 30px)}.zhyt-book-top{padding:5px 3px 12px}.zhyt-book-brand{font-size:11px}.zhyt-book-confidential{font-size:8px}.zhyt-book-stage{padding:16px 0}.zhyt-book-object,.zhyt-book-page{min-height:min(650px,calc(100dvh - 205px))}.zhyt-book-page{padding:22px 18px 42px}#zhytBookPageText{font-size:12px;line-height:1.65;max-height:calc(100dvh - 290px);margin:24px 0;overflow:hidden}.zhyt-book-page-foot{left:18px;right:18px;bottom:17px;font-size:7px}.zhyt-book-controls{gap:6px}.zhyt-book-nav{min-width:0;padding:10px 11px;font-size:10px}.zhyt-book-progress{max-width:66px;font-size:10px}}
+@media(max-width:600px){#zhytReportBook{padding:12px 10px 18px}.zhyt-book-shell{height:calc(100dvh - 30px);min-height:0}.zhyt-book-top{padding:5px 3px 12px}.zhyt-book-brand{font-size:11px}.zhyt-book-confidential{font-size:8px}.zhyt-book-stage{padding:16px 0}.zhyt-book-object,.zhyt-book-page{height:calc(100dvh - 205px);min-height:0}.zhyt-book-page{padding:22px 18px 42px}#zhytBookPageText{font-size:12px;line-height:1.65;max-height:calc(100dvh - 290px);margin:24px 0;overflow:hidden}.zhyt-book-page-foot{left:18px;right:18px;bottom:17px;font-size:7px}.zhyt-book-controls{gap:6px}.zhyt-book-nav{min-width:0;padding:10px 11px;font-size:10px}.zhyt-book-progress{max-width:66px;font-size:10px}}
 </style>
 </head>
 <body>
