@@ -281,14 +281,12 @@ document.getElementById("zhytLoginForm").addEventListener("submit",async e=>{
  button.disabled=true;button.textContent="확인 중…";message.textContent="";
  try{
   const result=await zhytRequest("login",{password});
-  if(result.submitted===true&&Array.isArray(result.pages)){
-   document.getElementById("zhytLoginGate").style.display="none";
-   document.getElementById("zhytSubmissionComplete").style.display="none";
-   document.getElementById("zhytReportBook").style.display="block";
-   document.body.style.overflow="hidden";
-   zhytRenderReportBook(result.pages);
-   return;
-  }
+  if(result.submitted===true&&typeof result.signed_url==="string"){
+    document.getElementById("zhytLoginGate").style.display="none";
+    document.getElementById("zhytSubmissionComplete").style.display="none";
+    zhytShowPdfReport(result.signed_url);
+    return;
+   }
   zhytSessionToken=result.token;zhytServerAnswers=result.answers||{};
   localStorage.setItem("zhyt-session-token",zhytSessionToken);localStorage.setItem("zhyt-assessment",JSON.stringify(zhytServerAnswers));
   document.body.classList.add("zhyt-authenticated");document.getElementById("zhytLoginGate").remove();
